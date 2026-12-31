@@ -4,18 +4,18 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 
 ## Features
 
-- **Quick Search Access**: Press `Ctrl+K` (or `Cmd+K` on Mac) to open the search interface
-- **Real-time Subtitle Search**: Search through video subtitles while watching
-- **Keyboard Navigation**: Use arrow keys to navigate through search results
-- **Click-to-Jump**: Click on any search result to jump to that timestamp in the video
-- **Timestamp Display**: Each result shows the exact timestamp where the text appears
-- **Export Results**: Export search results to a text file
-- **Theme Support**: Automatically adapts to YouTube's light/dark theme
+- **Quick Search Access**: Press `Ctrl+K` (or `Cmd+K` on Mac), or click the extension icon, on any YouTube video
+- **Search as You Type**: Matches appear immediately, with the time of each one
+- **Choose the Subtitles**: Search uploaded, auto-generated or auto-translated subtitles; it starts with the ones you are watching
+- **Any Language**: Ignores letter case, accents and full/half width, e.g. `fuhle` finds `fühle`
+- **Click-to-Jump**: Click a result to jump to that moment in the video
+- **Export Results**: Save the matches to a text file
+- **Theme Support**: Follows YouTube's light/dark theme, and works in full screen
 - **Keyboard Shortcuts**:
-  - `Enter`: Jump to the selected timestamp
-  - `↑`: Navigate to previous result
-  - `↓`: Navigate to next result
-  - `Tab`: Restore last search query
+  - `↑` / `↓`: Choose a result
+  - `Enter`: Jump to the chosen result and close
+  - `Tab`: Restore the last search (when the box is empty)
+  - `Esc`: Close
 
 ## Technologies
 - JavaScript (ES6+)
@@ -26,7 +26,6 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
   - Content Scripts
   - Background Scripts
   - Commands API
-  - Scripting API
 
 ## Installation
 
@@ -41,12 +40,11 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 
 ## Usage
 
-1. Navigate to any YouTube video with subtitles
-2. Press `Ctrl+K` (or `Cmd+K` on Mac) to open the search box
-3. Type your search query and press Enter
-4. Use arrow keys to navigate through results or click directly on a result
-5. Press Enter or click to jump to the selected timestamp
-6. Click "Export Results" to save search results to a text file
+1. Open any YouTube video with subtitles
+2. Press `Ctrl+K` (or `Cmd+K` on Mac)
+3. Type what you are looking for
+4. Click a result, or choose one with the arrow keys and press `Enter`
+5. To search other subtitles, pick them from the list next to the search box
 
 ## Technical Details
 
@@ -55,33 +53,36 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 src/
 ├── js/
 │   ├── components/
-│   │   ├── SearchBox.js    # Search input UI component
-│   │   └── Results.js      # Results display component
+│   │   └── SearchPanel.js      # Search box, subtitle picker and results
 │   ├── services/
-│   │   └── subtitleService.js  # Subtitle fetching and searching
+│   │   └── subtitleService.js  # Loads the subtitles
 │   ├── utils/
-│   │   ├── helpers.js      # Utility functions
-│   │   └── themeManager.js # Theme management
-│   ├── content.js          # Main content script
-│   └── background.js       # Background service worker
-├── styles/                 # CSS styles (if needed)
-└── assets/                # Images and other assets
+│   │   ├── helpers.js          # Timestamps, video ID
+│   │   └── textMatch.js        # Matching across languages
+│   ├── playerBridge.js         # Talks to YouTube's player from inside the page
+│   ├── content.js              # Connects the panel and the subtitles
+│   └── background.js           # Keyboard shortcut and toolbar icon
+└── styles/
+    └── panel.css
 ```
 
+### Where the subtitles come from
+YouTube only answers caption downloads that carry a token made by its own player, so the
+extension reuses the token from the player's caption request. If captions are off, it switches
+them on for a moment to get one. If that fails, it uses the data behind YouTube's
+"Show transcript" panel, which has uploaded subtitles but no translations.
+
 ### Permissions Required
-- `activeTab`: To interact with the current YouTube tab
-- `scripting`: To inject content scripts
-- `host_permissions`: Limited to YouTube.com domains
+- `host_permissions`: Limited to www.youtube.com, to show the search box on video pages and load the video's subtitles
 
 ## Requirements
 
-- Google Chrome browser (version 88 or later)
+- Google Chrome browser (version 111 or later)
 - YouTube videos must have subtitles/closed captions available
 
 ## Limitations
 
 - Only works with videos that have subtitles enabled
-- Currently supports only the first available subtitle track
 - Requires an active internet connection to fetch subtitles
 
 ## Development
@@ -89,7 +90,7 @@ src/
 ### Building from Source
 1. Clone the repository:
 ```bash
-git clone https://github.com/sanchitwadehra/YouTubeSubtitleSearch.git
+git clone https://github.com/sanchitwadehra/YouTube-Subtitle-Searcher.git
 ```
 2. Make your modifications
 3. Load the extension in Chrome using Developer mode
@@ -109,6 +110,13 @@ If you encounter any issues or have suggestions for improvements, please open an
 
 ## Version History
 
+- 1.1.0 (2026): Works with YouTube again
+  - Load subtitles the way YouTube requires now (the old links return nothing)
+  - Choose between uploaded, auto-generated and auto-translated subtitles
+  - New search panel with search as you type
+  - Matching across languages and scripts
+  - Search the right video after moving to another one without reloading
+  - Fewer permissions
 - 1.0.0 (2024): Initial release
   - Basic subtitle search functionality
   - Keyboard navigation
@@ -116,10 +124,3 @@ If you encounter any issues or have suggestions for improvements, please open an
   - Theme support
   - Export functionality
   - Modular code structure
-
-The activeTab permission is required to interact with the current YouTube video page. This allows the extension to:
-1. Read subtitle/caption data from the current video
-2. Insert the search interface when activated
-3. Control video playback to jump to specific timestamps when a search result is selected
-
-The extension only activates when explicitly triggered by the user (via Ctrl+K/Cmd+K) and only on YouTube.com video pages.

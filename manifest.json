@@ -1,48 +1,47 @@
 {
-    "manifest_version": 3,
-    "name": "YouTube Subtitle Search",
-    "version": "1.0",
-    "description": "Search through YouTube video subtitles with keyboard shortcuts",
-    "permissions": [
-      "activeTab",
-      "scripting",
-      "commands",
-      "tabs"
-    ],
-    "host_permissions": [
-      "*://*.youtube.com/*"
-    ],
-    "background": {
-      "service_worker": "src/js/background.js",
-      "type": "module"
+  "manifest_version": 3,
+  "name": "YouTube Subtitle Searcher",
+  "version": "1.1.0",
+  "description": "Search for words in YouTube video subtitles and navigate to timestamps.",
+  "minimum_chrome_version": "111",
+  "host_permissions": ["https://www.youtube.com/*"],
+  "background": {
+    "service_worker": "src/js/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["src/js/playerBridge.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
     },
-    "content_scripts": [
-      {
-        "matches": ["*://*.youtube.com/*"],
-        "js": [
-          "src/js/utils/themeManager.js",
-          "src/js/utils/helpers.js",
-          "src/js/services/subtitleService.js",
-          "src/js/components/SearchBox.js",
-          "src/js/components/Results.js",
-          "src/js/content.js"
-        ]
-      }
-    ],
-    "action": {
-      "default_icon": "icons/Icon_Youtube_Subtitle_Search_Transparent.png"
-    },
-    "commands": {
-      "open-search": {
-        "suggested_key": {
-          "default": "Ctrl+K"
-        },
-        "description": "Open the subtitle search box"
-      }
-    },
-    "icons": {
-      "48": "icons/Icon_Youtube_Subtitle_Search_Transparent.png",
-      "128": "icons/Icon_Youtube_Subtitle_Search_Transparent.png"
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "css": ["src/styles/panel.css"],
+      "js": [
+        "src/js/utils/helpers.js",
+        "src/js/utils/textMatch.js",
+        "src/js/services/subtitleService.js",
+        "src/js/components/SearchPanel.js",
+        "src/js/content.js"
+      ]
     }
+  ],
+  "action": {
+    "default_title": "Search subtitles (Ctrl+K)",
+    "default_icon": "icons/Icon_Youtube_Subtitle_Search_Transparent.png"
+  },
+  "commands": {
+    "open-search": {
+      "suggested_key": {
+        "default": "Ctrl+K"
+      },
+      "description": "Open the subtitle search box"
+    }
+  },
+  "icons": {
+    "48": "icons/Icon_Youtube_Subtitle_Search_Transparent.png",
+    "128": "icons/Icon_Youtube_Subtitle_Search_Transparent.png"
   }
-  
+}

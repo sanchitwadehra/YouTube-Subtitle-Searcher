@@ -1,11 +1,13 @@
-chrome.commands.onCommand.addListener((command) => {
-  if (command === "open-search") {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (tabs[0].url.includes("youtube.com/watch")) {
-        chrome.tabs.sendMessage(tabs[0].id, { action: "toggle-search" });
-      } else {
-        console.log("Not on a YouTube video page");
-      }
-    });
-  }
-}); 
+function toggleSearch(tab) {
+    if (!tab?.url?.includes('youtube.com/watch')) return;
+    // Fails harmlessly on tabs opened before the extension was installed
+    chrome.tabs.sendMessage(tab.id, { action: 'toggle-search' }).catch(() => {});
+}
+
+chrome.commands.onCommand.addListener(async (command) => {
+    if (command !== 'open-search') return;
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    toggleSearch(tab);
+});
+
+chrome.action.onClicked.addListener(toggleSearch);
