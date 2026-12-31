@@ -43,8 +43,18 @@ class SearchPanel {
             this.list);
 
         this.input.addEventListener('input', () => this.handlers.onQuery(this.input.value));
+        // Typing a language's name changes the value with every letter: wait for the
+        // viewer to finish, and only return to the search box once they are done
+        let selectTimer;
         this.languageSelect.addEventListener('change', () => {
-            this.handlers.onSelectOption(this.languageSelect.value);
+            clearTimeout(selectTimer);
+            selectTimer = setTimeout(() => {
+                if (this.isVisible) this.handlers.onSelectOption(this.languageSelect.value);
+            }, 400);
+        });
+        this.languageSelect.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
             this.input.focus();
         });
         this.closeButton.addEventListener('click', () => this.handlers.onClose());
