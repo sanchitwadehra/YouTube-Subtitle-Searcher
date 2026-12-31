@@ -36,7 +36,7 @@ class CollectionSearch {
     }
 
     search() {
-        this.terms = splitTerms(this.panel.input.value);
+        this.terms = splitTerms(this.panel.query);
         this.restart();
         // Loading begins with the first search: opening the bar alone asks nothing of YouTube
         const needsAsking = this.isStopped || this.loader.error || this.loader.videos.some((video) => video.hasFailed);

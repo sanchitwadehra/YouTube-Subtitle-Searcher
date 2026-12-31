@@ -5,7 +5,6 @@ class CollectionPanel extends SearchPanel {
     // handlers: onQuery, onOpen, onCopyLink, onAction, onClose
     build() {
         super.build();
-        this.languageSelect.hidden = true;
         this.retryButton.replaceWith(this.actionButton = createElement('button', {
             type: 'button', className: 'yss-action', hidden: true,
         }));

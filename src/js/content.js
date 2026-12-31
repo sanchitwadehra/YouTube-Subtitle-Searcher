@@ -1,7 +1,7 @@
 class SubtitleSearch {
     constructor() {
         this.panel = new SearchPanel({
-            onQuery: () => this.search(),
+            onQuery: () => this.render(),
             onSelectOption: (value) => this.loadSubtitles(value),
             onJump: (seconds, { close }) => {
                 navigateToTimestamp(seconds);
@@ -11,11 +11,11 @@ class SubtitleSearch {
             onToggleTranscript: () => {
                 this.showsTranscript = !this.showsTranscript || Boolean(this.panel.input.value);
                 this.panel.input.value = '';
-                this.search();
+                this.render();
             },
             onCopy: () => this.copy(this.getResultsText(), 'Copied'),
             onExport: () => this.exportResults(),
-            onRetry: () => this.loadSubtitles(this.panel.languageSelect.value),
+            onRetry: () => this.loadSubtitles(this.selected),
             onClose: () => this.close(),
         });
         this.results = []; // The lines on screen: matches, or the whole transcript
@@ -27,6 +27,8 @@ class SubtitleSearch {
         this.videoId = videoId;
         this.options = null;
         this.lines = null;
+        this.error = null;
+        this.selected = null;
         this.cache = new Map();
         // Lets slow answers for an earlier video or language be ignored
         this.loadId = (this.loadId ?? 0) + 1;
@@ -48,14 +50,14 @@ class SubtitleSearch {
         const videoId = getVideoId();
 
         if (videoId === this.videoId && this.lines) {
-            this.search();
+            this.render();
             return;
         }
 
         this.resetVideo(videoId);
         const { loadId } = this;
-        this.panel.setOptions({ tracks: [], translations: [], selected: '' });
-        this.panel.showMessage('', { isLoading: true });
+        this.panel.setOptions({ tracks: [], translations: [] });
+        this.render();
         const options = await loadSubtitleOptions(videoId);
         if (loadId !== this.loadId) return;
 
@@ -69,7 +71,6 @@ class SubtitleSearch {
         const { tracks } = options;
         const available = tracks.find((track) => track.value !== options.selected && transcriptMatches(track, tracks));
         if (available) {
-            this.panel.languageSelect.value = available.value;
             await this.loadSubtitles(available.value);
         }
     }
@@ -80,27 +81,40 @@ class SubtitleSearch {
         const { tracks, translations } = this.options;
         const option = [...tracks, ...translations].find((candidate) => candidate.value === value);
 
+        this.selected = value;
+        this.panel.setSelectedOption(value);
+        this.error = null;
         this.lines = this.cache.get(value) ?? null;
-        if (!this.lines) {
-            this.panel.showMessage('', { isLoading: true });
-            try {
-                const lines = await fetchSubtitles(this.videoId, option, tracks);
-                if (loadId !== this.loadId) return false;
-                this.cache.set(value, lines);
-                this.lines = lines;
-            } catch (error) {
-                if (loadId === this.loadId) this.panel.showMessage(error.message, { isError: true });
-                return false;
-            }
+        this.render();
+        if (this.lines) return true;
+
+        try {
+            const lines = await fetchSubtitles(this.videoId, option, tracks);
+            if (loadId !== this.loadId) return false;
+            this.cache.set(value, lines);
+            this.lines = lines;
+        } catch (error) {
+            if (loadId !== this.loadId) return false;
+            this.error = error;
         }
-        this.search();
-        return true;
+        this.render();
+        return Boolean(this.lines);
     }
 
-    search() {
-        if (!this.lines) return; // Still loading, or failed: that message stays
+    render() {
+        if (this.panel.isChoosingLanguage) return; // Drawn when the viewer is done
 
-        const query = this.panel.input.value.trim();
+        if (this.error) {
+            this.panel.showMessage(this.error.message, { isError: true });
+        } else if (!this.lines) {
+            this.panel.showMessage('', { isLoading: true });
+        } else {
+            this.renderResults();
+        }
+    }
+
+    renderResults() {
+        const { query } = this.panel;
         const terms = splitTerms(query);
         this.results = searchLines(this.lines, terms); // No terms match every line
         if (terms.length === 0 && !this.showsTranscript) {

@@ -1,13 +1,13 @@
 #yss-panel {
-    --yss-bg: rgba(255, 255, 255, 0.94);
+    --yss-bg: rgba(255, 255, 255, 0.82);
     --yss-text: #17171a;
-    --yss-muted: #66666e;
-    --yss-line: rgba(0, 0, 0, 0.07);
+    --yss-muted: #505057;
+    --yss-line: rgba(0, 0, 0, 0.09);
     --yss-soft: rgba(0, 0, 0, 0.05);
     --yss-softer: rgba(0, 0, 0, 0.025);
-    --yss-selected: rgba(0, 0, 0, 0.05);
+    --yss-selected: rgba(0, 0, 0, 0.07);
     --yss-accent: #c4122f;
-    --yss-mark: rgba(255, 200, 0, 0.36);
+    --yss-mark: rgba(255, 200, 0, 0.45);
 
     position: fixed;
     top: 80px;
@@ -23,7 +23,7 @@
     border: 1px solid var(--yss-line);
     border-radius: 18px;
     background: var(--yss-bg);
-    backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
     color: var(--yss-text);
     box-shadow: 0 20px 56px -12px rgba(0, 0, 0, 0.4);
     font: 400 15px/22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -33,9 +33,9 @@
 }
 
 html[dark] #yss-panel {
-    --yss-bg: rgba(28, 28, 30, 0.92);
+    --yss-bg: rgba(28, 28, 30, 0.86);
     --yss-text: #f4f4f6;
-    --yss-muted: #a6a6b0;
+    --yss-muted: #b4b4bd;
     --yss-line: rgba(255, 255, 255, 0.08);
     --yss-soft: rgba(255, 255, 255, 0.1);
     --yss-softer: rgba(255, 255, 255, 0.04);
@@ -111,41 +111,6 @@ html[dark] #yss-panel {
     opacity: 0.8;
 }
 
-#yss-panel .yss-language {
-    flex: 0 1 auto;
-    min-width: 0;
-    max-width: 170px;
-    height: 32px;
-    margin: 0;
-    padding: 0 26px 0 12px;
-    border: 0;
-    border-radius: 16px;
-    appearance: none;
-    field-sizing: content; /* As wide as the chosen name */
-    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a94' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 8px center / 14px;
-    color: var(--yss-muted);
-    font-size: 13px;
-    text-overflow: ellipsis;
-    cursor: pointer;
-}
-
-#yss-panel .yss-language:hover {
-    background-color: var(--yss-soft);
-    color: var(--yss-text);
-}
-
-#yss-panel .yss-language option,
-#yss-panel .yss-language optgroup {
-    background: #ffffff;
-    color: #17171a;
-}
-
-html[dark] #yss-panel .yss-language option,
-html[dark] #yss-panel .yss-language optgroup {
-    background: #2a2a2e;
-    color: #f4f4f6;
-}
-
 #yss-panel button {
     margin: 0;
     border: 0;
@@ -155,9 +120,40 @@ html[dark] #yss-panel .yss-language optgroup {
     transition: background-color 120ms, color 120ms, opacity 120ms;
 }
 
-#yss-panel :is(button, select):focus-visible {
-    outline: 2px solid var(--yss-accent);
-    outline-offset: 1px;
+#yss-panel button:focus-visible {
+    outline: 1.5px solid var(--yss-muted);
+    outline-offset: 0;
+}
+
+#yss-panel .yss-language {
+    display: flex;
+    flex: 0 1 auto;
+    gap: 4px;
+    align-items: center;
+    min-width: 0;
+    max-width: 200px;
+    height: 32px;
+    padding: 0 8px 0 12px;
+    border-radius: 16px;
+    font-size: 13px;
+}
+
+#yss-panel .yss-language span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#yss-panel .yss-language .yss-icon {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.6;
+    opacity: 0.7;
+}
+
+#yss-panel .yss-language:is(:hover, [aria-expanded="true"]) {
+    background: var(--yss-soft);
+    color: var(--yss-text);
 }
 
 #yss-panel .yss-round {
@@ -231,6 +227,18 @@ html[dark] #yss-panel .yss-language optgroup {
 
 #yss-panel .yss-result[aria-selected="true"] {
     background: var(--yss-selected);
+}
+
+#yss-panel .yss-option {
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+}
+
+#yss-panel .yss-option .yss-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--yss-muted);
 }
 
 #yss-panel .yss-time {
@@ -342,7 +350,7 @@ html[dark] #yss-panel .yss-language optgroup {
 
 @media (max-width: 620px) {
     #yss-panel .yss-language {
-        max-width: 120px;
+        max-width: 130px;
     }
 }
 
