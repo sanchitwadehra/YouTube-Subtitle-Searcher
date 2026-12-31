@@ -63,7 +63,7 @@ html[dark] #yss-panel {
 }
 
 #yss-panel [hidden] {
-    display: none;
+    display: none !important;
 }
 
 #yss-panel .yss-icon {
