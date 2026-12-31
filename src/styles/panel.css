@@ -1,13 +1,13 @@
 #yss-panel {
-    --yss-bg: rgba(255, 255, 255, 0.94);
+    --yss-bg: rgba(255, 255, 255, 0.82);
     --yss-text: #17171a;
-    --yss-muted: #66666e;
-    --yss-line: rgba(0, 0, 0, 0.07);
+    --yss-muted: #505057;
+    --yss-line: rgba(0, 0, 0, 0.09);
     --yss-soft: rgba(0, 0, 0, 0.05);
     --yss-softer: rgba(0, 0, 0, 0.025);
-    --yss-selected: rgba(0, 0, 0, 0.05);
+    --yss-selected: rgba(0, 0, 0, 0.07);
     --yss-accent: #c4122f;
-    --yss-mark: rgba(255, 200, 0, 0.36);
+    --yss-mark: rgba(255, 200, 0, 0.45);
 
     position: fixed;
     top: 80px;
@@ -23,7 +23,7 @@
     border: 1px solid var(--yss-line);
     border-radius: 18px;
     background: var(--yss-bg);
-    backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
     color: var(--yss-text);
     box-shadow: 0 20px 56px -12px rgba(0, 0, 0, 0.4);
     font: 400 15px/22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -33,9 +33,9 @@
 }
 
 html[dark] #yss-panel {
-    --yss-bg: rgba(28, 28, 30, 0.92);
+    --yss-bg: rgba(28, 28, 30, 0.86);
     --yss-text: #f4f4f6;
-    --yss-muted: #a6a6b0;
+    --yss-muted: #b4b4bd;
     --yss-line: rgba(255, 255, 255, 0.08);
     --yss-soft: rgba(255, 255, 255, 0.1);
     --yss-softer: rgba(255, 255, 255, 0.04);
@@ -156,8 +156,8 @@ html[dark] #yss-panel .yss-language optgroup {
 }
 
 #yss-panel :is(button, select):focus-visible {
-    outline: 2px solid var(--yss-accent);
-    outline-offset: 1px;
+    outline: 1.5px solid var(--yss-muted);
+    outline-offset: 0;
 }
 
 #yss-panel .yss-round {
