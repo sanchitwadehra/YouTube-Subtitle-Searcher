@@ -132,7 +132,7 @@ async function fetchSubtitles(videoId, option, tracks) {
     }
 
     if (!hasTranscript) {
-        throw new Error(`YouTube did not provide these subtitles (${option.name}). Try another option.`);
+        throw new Error(`${option.name} subtitles are not available right now. If an ad is playing, try again after it.`);
     }
 
     let lines;

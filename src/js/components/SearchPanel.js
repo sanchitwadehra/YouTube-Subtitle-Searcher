@@ -8,8 +8,8 @@ function createElement(tag, props = {}, ...children) {
 
 // The search UI. It only draws and reports what the user does; content.js decides.
 class SearchPanel {
-    constructor({ onQuery, onSelectOption, onJump, onExport, onClose }) {
-        this.handlers = { onQuery, onSelectOption, onJump, onExport, onClose };
+    constructor({ onQuery, onSelectOption, onJump, onExport, onRetry, onClose }) {
+        this.handlers = { onQuery, onSelectOption, onJump, onExport, onRetry, onClose };
         this.isVisible = false;
         this.lastQuery = '';
         this.selectedIndex = -1;
@@ -27,16 +27,19 @@ class SearchPanel {
         });
         this.languageSelect = createElement('select', { className: 'yss-language', ariaLabel: 'Subtitles to search' });
         this.closeButton = createElement('button', {
-            type: 'button', className: 'yss-close', title: 'Close (Esc)', ariaLabel: 'Close', textContent: '✕',
+            type: 'button', className: 'yss-close', title: 'Close (Esc)', ariaLabel: 'Close', textContent: '×',
         });
         this.status = createElement('span', { className: 'yss-status', role: 'status' });
         this.exportButton = createElement('button', {
-            type: 'button', className: 'yss-export', textContent: 'Export results', hidden: true,
+            type: 'button', className: 'yss-action', textContent: 'Export results', hidden: true,
+        });
+        this.retryButton = createElement('button', {
+            type: 'button', className: 'yss-action', textContent: 'Try again', hidden: true,
         });
         this.list = createElement('div', { className: 'yss-results', role: 'listbox', ariaLabel: 'Search results' });
         this.element = createElement('div', { id: 'yss-panel', role: 'dialog', ariaLabel: 'Subtitle search', dir: 'ltr' },
             createElement('div', { className: 'yss-header' }, this.input, this.languageSelect, this.closeButton),
-            createElement('div', { className: 'yss-toolbar' }, this.status, this.exportButton),
+            createElement('div', { className: 'yss-toolbar' }, this.status, this.exportButton, this.retryButton),
             this.list);
 
         this.input.addEventListener('input', () => this.handlers.onQuery(this.input.value));
@@ -46,6 +49,10 @@ class SearchPanel {
         });
         this.closeButton.addEventListener('click', () => this.handlers.onClose());
         this.exportButton.addEventListener('click', () => this.handlers.onExport());
+        this.retryButton.addEventListener('click', () => {
+            this.handlers.onRetry();
+            this.input.focus();
+        });
         this.list.addEventListener('click', (event) => {
             const row = event.target.closest('.yss-result');
             if (!row) return;
@@ -117,6 +124,7 @@ class SearchPanel {
         this.status.textContent = message;
         this.status.classList.toggle('yss-error', isError);
         this.exportButton.hidden = true;
+        this.retryButton.hidden = !isError;
         this.list.replaceChildren();
         this.pending = [];
         this.selectedIndex = -1;

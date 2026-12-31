@@ -15,6 +15,7 @@
     const getPlayer = () => document.querySelector('#movie_player');
     const getCaptionButton = () => document.querySelector('#movie_player .ytp-subtitles-button');
     const captionsAreOn = () => getCaptionButton()?.getAttribute('aria-pressed') === 'true';
+    const adIsPlaying = () => Boolean(getPlayer()?.classList.contains('ad-showing'));
     const readText = (value) => value?.simpleText ?? value?.runs?.map((run) => run.text).join('') ?? '';
 
     async function waitFor(check, timeoutMs) {
@@ -58,7 +59,8 @@
     // With captions off the player has made no request yet: switch them on just
     // long enough for it to make one, then restore the viewer's setting.
     async function getPlayerRequest(videoId, maxWaitMs) {
-        if (!playerRequests.has(videoId)) {
+        // During an ad the player only handles the ad's captions
+        if (!playerRequests.has(videoId) && !adIsPlaying()) {
             const button = getCaptionButton();
             const turnedOn = Boolean(button) && !captionsAreOn();
             if (turnedOn) button.click();

@@ -8,6 +8,7 @@ class SubtitleSearch {
                 if (close) this.close();
             },
             onExport: () => this.exportResults(),
+            onRetry: () => this.loadSubtitles(this.panel.languageSelect.value),
             onClose: () => this.close(),
         });
         this.results = [];
@@ -53,9 +54,20 @@ class SubtitleSearch {
 
         this.options = options;
         this.panel.setOptions(options);
-        await this.loadSubtitles(options.selected);
+        const loaded = await this.loadSubtitles(options.selected);
+        if (loaded || loadId + 1 !== this.loadId) return;
+
+        // The viewer's own captions cannot be loaded right now (such as during an ad):
+        // start with a track that can, and show that in the picker
+        const { tracks } = options;
+        const available = tracks.find((track) => track.value !== options.selected && transcriptMatches(track, tracks));
+        if (available) {
+            this.panel.languageSelect.value = available.value;
+            await this.loadSubtitles(available.value);
+        }
     }
 
+    // Resolves to whether the subtitles are ready to search
     async loadSubtitles(value) {
         const loadId = ++this.loadId;
         const { tracks, translations } = this.options;
@@ -66,15 +78,16 @@ class SubtitleSearch {
             this.panel.showMessage('Loading subtitles…');
             try {
                 const lines = await fetchSubtitles(this.videoId, option, tracks);
-                if (loadId !== this.loadId) return;
+                if (loadId !== this.loadId) return false;
                 this.cache.set(value, lines);
                 this.lines = lines;
             } catch (error) {
                 if (loadId === this.loadId) this.panel.showMessage(error.message, { isError: true });
-                return;
+                return false;
             }
         }
         this.search();
+        return true;
     }
 
     search() {
