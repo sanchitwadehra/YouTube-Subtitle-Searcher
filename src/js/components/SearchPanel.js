@@ -6,9 +6,28 @@ function createElement(tag, props = {}, ...children) {
     return element;
 }
 
+const ICONS = {
+    search: 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20',
+    transcript: 'M5 7h14M5 12h14M5 17h8',
+    close: 'M7 7l10 10M17 7 7 17',
+    link: 'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+};
+
+function createIcon(name) {
+    const namespace = 'http://www.w3.org/2000/svg';
+    const icon = document.createElementNS(namespace, 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('class', 'yss-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS(namespace, 'path');
+    path.setAttribute('d', ICONS[name]);
+    icon.append(path);
+    return icon;
+}
+
 // The search UI. It only draws and reports what the user does; content.js decides.
 class SearchPanel {
-    // handlers: onQuery, onSelectOption, onJump, onCopyLink, onShowTranscript, onCopy,
+    // handlers: onQuery, onSelectOption, onJump, onCopyLink, onToggleTranscript, onCopy,
     // onExport, onRetry, onClose
     constructor(handlers) {
         this.handlers = handlers;
@@ -29,8 +48,11 @@ class SearchPanel {
         });
         this.languageSelect = createElement('select', { className: 'yss-language', ariaLabel: 'Subtitles to search' });
         this.closeButton = createElement('button', {
-            type: 'button', className: 'yss-close', title: 'Close (Esc)', ariaLabel: 'Close', textContent: '×',
-        });
+            type: 'button', className: 'yss-round', title: 'Close (Esc)', ariaLabel: 'Close',
+        }, createIcon('close'));
+        this.transcriptButton = createElement('button', {
+            type: 'button', className: 'yss-round', title: 'Transcript', ariaLabel: 'Transcript', hidden: true,
+        }, createIcon('transcript'));
         this.status = createElement('span', { className: 'yss-status', role: 'status' });
         const createAction = (textContent, onClick) => {
             const button = createElement('button', { type: 'button', className: 'yss-action', textContent, hidden: true });
@@ -40,16 +62,17 @@ class SearchPanel {
             });
             return button;
         };
-        this.transcriptButton = createAction('Show transcript', () => this.handlers.onShowTranscript());
-        this.copyButton = createAction('Copy all', () => this.handlers.onCopy());
+        this.copyButton = createAction('Copy', () => this.handlers.onCopy());
         this.exportButton = createAction('Export', () => this.handlers.onExport());
         this.retryButton = createAction('Try again', () => this.handlers.onRetry());
         this.list = createElement('div', { className: 'yss-results', role: 'listbox', ariaLabel: 'Search results' });
+        this.footer = createElement('div', { className: 'yss-footer' },
+            this.status, this.copyButton, this.exportButton, this.retryButton);
         this.element = createElement('div', { id: 'yss-panel', role: 'dialog', ariaLabel: 'Subtitle search', dir: 'ltr' },
-            createElement('div', { className: 'yss-header' }, this.input, this.languageSelect, this.closeButton),
-            createElement('div', { className: 'yss-toolbar' }, this.status,
-                this.transcriptButton, this.copyButton, this.exportButton, this.retryButton),
-            this.list);
+            createElement('div', { className: 'yss-header' },
+                createIcon('search'), this.input, this.languageSelect, this.transcriptButton, this.closeButton),
+            this.list,
+            this.footer);
 
         this.input.addEventListener('input', () => this.handlers.onQuery(this.input.value));
         // Typing a language's name changes the value with every letter: wait for the
@@ -64,6 +87,10 @@ class SearchPanel {
         this.languageSelect.addEventListener('keydown', (event) => {
             if (event.key !== 'Enter') return;
             event.preventDefault();
+            this.input.focus();
+        });
+        this.transcriptButton.addEventListener('click', () => {
+            this.handlers.onToggleTranscript();
             this.input.focus();
         });
         this.closeButton.addEventListener('click', () => this.handlers.onClose());
@@ -141,12 +168,15 @@ class SearchPanel {
         this.languageSelect.hidden = tracks.length + translations.length < 2;
     }
 
-    showMessage(message, { isError = false, offerTranscript = false } = {}) {
+    showMessage(message, { isError = false, isLoading = false } = {}) {
         clearTimeout(this.noticeTimer);
         this.noticeTimer = null;
         this.status.textContent = message;
         this.status.classList.toggle('yss-error', isError);
-        this.transcriptButton.hidden = !offerTranscript;
+        this.element.classList.toggle('yss-loading', isLoading);
+        this.footer.hidden = !message;
+        this.transcriptButton.hidden = isLoading || isError;
+        this.transcriptButton.ariaPressed = 'false';
         this.copyButton.hidden = true;
         this.exportButton.hidden = true;
         this.retryButton.hidden = !isError;
@@ -172,6 +202,7 @@ class SearchPanel {
         this.showMessage(`${results.length.toLocaleString()} ${noun[results.length === 1 ? 0 : 1]}`);
         this.copyButton.hidden = false;
         this.exportButton.hidden = false;
+        this.transcriptButton.ariaPressed = String(terms.length === 0);
         this.pending = results;
         this.terms = terms;
         this.renderMore(selectedIndex + ROWS_PER_BATCH);
@@ -197,8 +228,8 @@ class SearchPanel {
                 className: 'yss-link',
                 tabIndex: -1,
                 title: 'Copy link to this moment (Shift+Enter)',
-                textContent: 'Copy link',
-            }));
+                ariaLabel: 'Copy link to this moment',
+            }, createIcon('link')));
         row.dataset.start = result.start;
         return row;
     }

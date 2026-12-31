@@ -8,8 +8,9 @@ class SubtitleSearch {
                 if (close) this.close();
             },
             onCopyLink: (seconds) => this.copy(getMomentUrl(this.videoId, seconds), `Link to ${formatTimestamp(seconds)} copied`),
-            onShowTranscript: () => {
-                this.showsTranscript = true;
+            onToggleTranscript: () => {
+                this.showsTranscript = !this.showsTranscript || Boolean(this.panel.input.value);
+                this.panel.input.value = '';
                 this.search();
             },
             onCopy: () => this.copy(this.getResultsText(), 'Copied'),
@@ -57,7 +58,7 @@ class SubtitleSearch {
         this.resetVideo(videoId);
         const { loadId } = this;
         this.panel.setOptions({ tracks: [], translations: [], selected: '' });
-        this.panel.showMessage('Loading subtitles…');
+        this.panel.showMessage('', { isLoading: true });
         const options = await loadSubtitleOptions(videoId);
         if (loadId !== this.loadId) return;
 
@@ -84,7 +85,7 @@ class SubtitleSearch {
 
         this.lines = this.cache.get(value) ?? null;
         if (!this.lines) {
-            this.panel.showMessage('Loading subtitles…');
+            this.panel.showMessage('', { isLoading: true });
             try {
                 const lines = await fetchSubtitles(this.videoId, option, tracks);
                 if (loadId !== this.loadId) return false;
@@ -106,7 +107,7 @@ class SubtitleSearch {
         const terms = splitTerms(query);
         this.results = searchLines(this.lines, terms); // No terms match every line
         if (terms.length === 0 && !this.showsTranscript) {
-            this.panel.showMessage('Type to search · ↑ ↓ to choose · Enter to jump', { offerTranscript: true });
+            this.panel.showMessage(''); // Just the search bar
         } else if (terms.length === 0) {
             // Open the transcript at the moment being watched
             const now = getCurrentTime();
