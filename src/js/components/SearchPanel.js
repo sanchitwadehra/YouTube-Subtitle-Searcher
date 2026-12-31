@@ -27,12 +27,13 @@ function createIcon(name) {
 
 // The search UI. It only draws and reports what the user does; content.js decides.
 class SearchPanel {
+    static lastQuery = ''; // Shared, so a search of a channel can be repeated in one of its videos
+
     // handlers: onQuery, onSelectOption, onJump, onCopyLink, onToggleTranscript, onCopy,
     // onExport, onRetry, onClose
     constructor(handlers) {
         this.handlers = handlers;
         this.isVisible = false;
-        this.lastQuery = '';
         this.selectedIndex = -1;
         this.pending = []; // Results not drawn yet
         this.build();
@@ -97,13 +98,13 @@ class SearchPanel {
         this.list.addEventListener('click', (event) => {
             const row = event.target.closest('.yss-result');
             if (!row) return;
-            this.select([...this.list.children].indexOf(row));
+            this.select([...this.rows].indexOf(row));
             if (event.target.closest('.yss-link')) {
-                this.handlers.onCopyLink(Number(row.dataset.start));
+                this.copyRowLink(row);
                 this.input.focus();
                 return;
             }
-            this.handlers.onJump(Number(row.dataset.start), { close: false });
+            this.openRow(row, event);
         });
         this.list.addEventListener('scroll', () => {
             const { scrollTop, clientHeight, scrollHeight } = this.list;
@@ -129,15 +130,28 @@ class SearchPanel {
             this.select(this.selectedIndex + (event.key === 'ArrowDown' ? 1 : -1));
         } else if (event.key === 'Enter') {
             event.preventDefault();
-            const row = this.list.children[this.selectedIndex];
+            const row = this.rows[this.selectedIndex];
             if (!row) return;
-            if (event.shiftKey) this.handlers.onCopyLink(Number(row.dataset.start));
-            else this.handlers.onJump(Number(row.dataset.start), { close: true });
-        } else if (event.key === 'Tab' && !event.shiftKey && !this.input.value && this.lastQuery) {
+            if (event.shiftKey) this.copyRowLink(row);
+            else this.openRow(row, event);
+        } else if (event.key === 'Tab' && !event.shiftKey && !this.input.value && SearchPanel.lastQuery) {
             event.preventDefault();
-            this.input.value = this.lastQuery;
-            this.handlers.onQuery(this.lastQuery);
+            this.input.value = SearchPanel.lastQuery;
+            this.handlers.onQuery(SearchPanel.lastQuery);
         }
+    }
+
+    // The rows that can be chosen. Live: grows when more rows are drawn
+    get rows() {
+        return this.list.children;
+    }
+
+    openRow(row, event) {
+        this.handlers.onJump(Number(row.dataset.start), { close: event.type === 'keydown' });
+    }
+
+    copyRowLink(row) {
+        this.handlers.onCopyLink(Number(row.dataset.start));
     }
 
     show() {
@@ -145,14 +159,14 @@ class SearchPanel {
         (document.fullscreenElement ?? document.body).append(this.element);
         this.isVisible = true;
         this.input.value = '';
-        this.input.placeholder = this.lastQuery
-            ? `Search subtitles (Tab for “${this.lastQuery}”)`
+        this.input.placeholder = SearchPanel.lastQuery
+            ? `Search subtitles (Tab for “${SearchPanel.lastQuery}”)`
             : 'Search subtitles';
         this.input.focus();
     }
 
     hide() {
-        this.lastQuery = this.input.value.trim() || this.lastQuery;
+        SearchPanel.lastQuery = this.input.value.trim() || SearchPanel.lastQuery;
         this.element.remove();
         this.isVisible = false;
     }
@@ -235,7 +249,7 @@ class SearchPanel {
     }
 
     select(index, { block = 'nearest' } = {}) {
-        const rows = this.list.children; // Live: grows when more rows are drawn
+        const { rows } = this;
         if (rows.length === 0) return;
         if (index >= rows.length && this.pending.length > 0) this.renderMore();
         rows[this.selectedIndex]?.removeAttribute('aria-selected');

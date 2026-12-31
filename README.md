@@ -13,10 +13,12 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 - **Full Transcript**: Read the whole transcript, starting at the moment you are watching
 - **Copy or Export**: Take the matches or the transcript with you as text
 - **Theme Support**: Follows YouTube's light/dark theme, and works in full screen
+- **Whole Channels and Playlists**: Press `Ctrl+K` on a channel or playlist page to search all its videos (up to 1,000), and open the right one at the exact moment
 - **Keyboard Shortcuts**:
   - `↑` / `↓`: Choose a result
   - `Enter`: Jump to the chosen result and close
   - `Shift+Enter`: Copy a link to the chosen result
+  - `Ctrl+Enter`: Open the chosen result in a new tab (channels and playlists)
   - `Tab`: Restore the last search (when the box is empty)
   - `Esc`: Close
 
@@ -56,13 +58,16 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 src/
 ├── js/
 │   ├── components/
-│   │   └── SearchPanel.js      # Search box, subtitle picker and results
+│   │   ├── SearchPanel.js      # Search box, subtitle picker and results
+│   │   └── CollectionPanel.js  # The same for channels and playlists, grouped by video
 │   ├── services/
-│   │   └── subtitleService.js  # Loads the subtitles
+│   │   ├── subtitleService.js  # Loads the subtitles
+│   │   └── collectionService.js # Lists a channel's or playlist's videos, loads their transcripts
 │   ├── utils/
 │   │   ├── helpers.js          # Timestamps, video ID
 │   │   └── textMatch.js        # Matching across languages
 │   ├── playerBridge.js         # Talks to YouTube's player from inside the page
+│   ├── collectionSearch.js     # Connects the panel and a channel or playlist
 │   ├── content.js              # Connects the panel and the subtitles
 │   └── background.js           # Keyboard shortcut and toolbar icon
 └── styles/
@@ -75,8 +80,12 @@ extension reuses the token from the player's caption request. If captions are of
 them on for a moment to get one. If that fails, it uses the data behind YouTube's
 "Show transcript" panel, which has uploaded subtitles but no translations.
 
+For a channel or playlist it uses the "Show transcript" data of each video, four at a time,
+starting with the first search. Transcripts stay in the tab's memory and are never stored. It
+stops when YouTube limits requests, or after repeated errors.
+
 ### Permissions Required
-- `host_permissions`: Limited to www.youtube.com, to show the search box on video pages and load the video's subtitles
+- `host_permissions`: Limited to www.youtube.com, to show the search box on video, channel and playlist pages and load the subtitles
 
 ## Requirements
 

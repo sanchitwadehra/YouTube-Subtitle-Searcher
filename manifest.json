@@ -24,7 +24,10 @@
         "src/js/utils/helpers.js",
         "src/js/utils/textMatch.js",
         "src/js/services/subtitleService.js",
+        "src/js/services/collectionService.js",
         "src/js/components/SearchPanel.js",
+        "src/js/components/CollectionPanel.js",
+        "src/js/collectionSearch.js",
         "src/js/content.js"
       ]
     }

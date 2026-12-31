@@ -3,7 +3,7 @@
 //     uploaded, auto-generated and auto-translated subtitles.
 //  2. The data behind YouTube's "Show transcript" panel. It needs no token, but only
 //     offers one track per language, so it is the fallback.
-const TRANSCRIPT_URL = 'https://www.youtube.com/youtubei/v1/get_panel?prettyPrint=false';
+const API_URL = 'https://www.youtube.com/youtubei/v1';
 const TRANSCRIPT_PANEL_ID = 'PAmodern_transcript_view';
 // Older versions keep working, so this does not need to track YouTube's releases.
 const CLIENT_VERSION = '2.20261222.00.00';
@@ -93,19 +93,27 @@ function extractTranscriptLines(node, lines = []) {
     return lines;
 }
 
-async function downloadTranscript(videoId, languageCode) {
-    const response = await fetch(TRANSCRIPT_URL, {
+// Sent without cookies, so the answer never depends on the viewer's account
+async function requestYouTube(endpoint, body, languageCode = getPageLanguage()) {
+    const response = await fetch(`${API_URL}/${endpoint}?prettyPrint=false`, {
         method: 'POST',
         credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             context: { client: { clientName: 'WEB', clientVersion: CLIENT_VERSION, hl: languageCode } },
-            panelId: TRANSCRIPT_PANEL_ID,
-            params: buildTranscriptParams(videoId),
+            ...body,
         }),
     });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return extractTranscriptLines((await response.json()).content);
+    if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}`), { status: response.status });
+    return response.json();
+}
+
+async function downloadTranscript(videoId, languageCode) {
+    const response = await requestYouTube('get_panel', {
+        panelId: TRANSCRIPT_PANEL_ID,
+        params: buildTranscriptParams(videoId),
+    }, languageCode);
+    return extractTranscriptLines(response.content);
 }
 
 // The transcript is picked by language only, so it is usable when that leaves no

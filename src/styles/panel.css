@@ -63,7 +63,7 @@ html[dark] #yss-panel {
 }
 
 #yss-panel [hidden] {
-    display: none;
+    display: none !important;
 }
 
 #yss-panel .yss-icon {
@@ -187,6 +187,20 @@ html[dark] #yss-panel .yss-language optgroup {
     animation: yss-loading 1s ease-in-out infinite;
 }
 
+/* A channel or playlist loads for a while: a thin line fills up */
+#yss-panel.yss-progress .yss-header::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--yss-accent);
+    content: "";
+    transform: scaleX(var(--yss-progress));
+    transform-origin: left;
+    transition: transform 200ms linear;
+}
+
 /* Results */
 
 #yss-panel .yss-results {
@@ -264,6 +278,29 @@ html[dark] #yss-panel .yss-language optgroup {
 
 #yss-panel .yss-result:is(:hover, [aria-selected="true"]) .yss-link {
     opacity: 1;
+}
+
+/* Results of a channel or playlist, grouped by video */
+
+#yss-panel .yss-title {
+    overflow: hidden;
+    padding: 14px 10px 4px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#yss-panel .yss-title:first-child {
+    padding-top: 6px;
+}
+
+#yss-panel .yss-title + .yss-result {
+    scroll-margin-top: 40px; /* Keep the title in view */
+}
+
+#yss-panel .yss-more {
+    color: var(--yss-muted);
+    font-size: 13px;
 }
 
 /* Footer */

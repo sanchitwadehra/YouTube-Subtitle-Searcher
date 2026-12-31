@@ -97,7 +97,26 @@
         return lines.length > 0 ? lines : null;
     }
 
-    const methods = { getSubtitleOptions, downloadTrack };
+    // Go to a video the way YouTube's own links do, without reloading the page.
+    // Returns whether YouTube took it.
+    async function openVideo({ videoId, seconds, url }) {
+        let hasStarted = false;
+        const onStart = () => { hasStarted = true; };
+        document.addEventListener('yt-navigate-start', onStart, { once: true });
+        document.querySelector('ytd-app')?.dispatchEvent(new CustomEvent('yt-navigate', {
+            detail: {
+                endpoint: {
+                    commandMetadata: { webCommandMetadata: { url, webPageType: 'WEB_PAGE_TYPE_WATCH', rootVe: 3832 } },
+                    watchEndpoint: { videoId, startTimeSeconds: seconds },
+                },
+            },
+        }));
+        await waitFor(() => hasStarted, 1000);
+        document.removeEventListener('yt-navigate-start', onStart);
+        return hasStarted;
+    }
+
+    const methods = { getSubtitleOptions, downloadTrack, openVideo };
 
     document.addEventListener('subtitle-search:request', async (event) => {
         const { id, method, args } = JSON.parse(event.detail);
