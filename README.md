@@ -17,8 +17,11 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
   - `↑` / `↓`: Choose a result
   - `Enter`: Jump to the chosen result and close
   - `Shift+Enter`: Copy a link to the chosen result
+  - `Alt+L` (`Control+L` on Mac): Search for another subtitle language
+  - `Alt+T` (`Control+T` on Mac): Show or hide the transcript
+  - `Alt+C`, `Alt+S` (`Control+C`, `Control+S` on Mac): Copy or export the results
   - `Tab`: Restore the last search (when the box is empty)
-  - `Esc`: Close
+  - `Esc`: Go back or close
 
 ## Technologies
 - JavaScript (ES6+)
@@ -47,7 +50,7 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 2. Press `Ctrl+K` (or `Cmd+K` on Mac)
 3. Type what you are looking for
 4. Click a result, or choose one with the arrow keys and press `Enter`
-5. To search other subtitles, pick them from the list next to the search box
+5. To search other subtitles, press `Alt+L` (`Control+L` on Mac) or click the language, and type its name
 
 ## Technical Details
 
@@ -116,7 +119,8 @@ If you encounter any issues or have suggestions for improvements, please open an
 - 1.2.0: Transcripts and links
   - Show, copy and export the full transcript
   - Copy a link to the exact moment of a result
-  - New icon and name
+  - Search for a subtitle language, and use everything from the keyboard
+  - New minimal design, icon and name
 - 1.1.0 (2026): Works with YouTube again
   - Load subtitles the way YouTube requires now (the old links return nothing)
   - Choose between uploaded, auto-generated and auto-translated subtitles

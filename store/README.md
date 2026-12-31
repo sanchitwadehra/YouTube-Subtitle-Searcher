@@ -14,7 +14,7 @@ Sources: `icons/icon.svg` (store) and `icons/icon-small.svg` (toolbar sizes).
 
 ![Find any moment in a video](1-search.jpg)
 ![The full transcript, one click away](2-transcript.jpg)
-![Pick the subtitles you want](3-subtitles.jpg)
+![Any subtitles, a few keystrokes away](3-subtitles.jpg)
 ![Works in every language](4-languages.jpg)
 ![Share the exact moment](5-share.jpg)
 
@@ -38,7 +38,7 @@ WHAT YOU CAN DO
 • Jump in one click, or with the keyboard
 • Read the full transcript: it opens at the moment you are watching
 • Share the exact moment: copy a link that opens at the right second
-• Pick the subtitles: uploaded, auto-generated or auto-translated, whichever YouTube offers
+• Pick the subtitles: uploaded, auto-generated or auto-translated, whichever YouTube offers. Just type the language
 • Search in any language: accents and capital letters are optional
 • Copy or export the matches, or the whole transcript, as text
 
@@ -50,6 +50,9 @@ KEYBOARD
 • ↑ ↓: choose a result
 • Enter: jump to it
 • Shift+Enter: copy a link to it
+• Alt+L (Control+L on Mac): search for another subtitle language
+• Alt+T (Control+T on Mac): show or hide the transcript
+• Alt+C and Alt+S (Control+C and Control+S on Mac): copy or save the results
 
 GREAT FOR
 • Students going back to one explanation in a long lecture
@@ -65,6 +68,8 @@ PRIVATE
 NEW IN 1.2
 • A new, minimal design
 • Full transcript
+• Searchable language list
+• Everything works from the keyboard
 • Links to the exact moment
 
 Free and open source. Ideas and bug reports are welcome on GitHub.
