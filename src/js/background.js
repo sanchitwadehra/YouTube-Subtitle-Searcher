@@ -1,6 +1,7 @@
 function toggleSearch(tab) {
-    if (!tab?.url?.includes('youtube.com/watch')) return;
-    // Fails harmlessly on tabs opened before the extension was installed
+    if (!tab?.url?.startsWith('https://www.youtube.com/')) return;
+    // The page decides whether it has something to search. Fails harmlessly on tabs
+    // opened before the extension was installed
     chrome.tabs.sendMessage(tab.id, { action: 'toggle-search' }).catch(() => {});
 }
 

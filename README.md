@@ -13,10 +13,12 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 - **Full Transcript**: Read the whole transcript, starting at the moment you are watching
 - **Copy or Export**: Take the matches or the transcript with you as text
 - **Theme Support**: Follows YouTube's light/dark theme, and works in full screen
+- **Whole Channels and Playlists**: Press `Ctrl+K` on a channel or playlist page to search all its videos (up to 1,000), and open the right one at the exact moment
 - **Keyboard Shortcuts**:
   - `↑` / `↓`: Choose a result
   - `Enter`: Jump to the chosen result and close
   - `Shift+Enter`: Copy a link to the chosen result
+  - `Ctrl+Enter`: Open the chosen result in a new tab (channels and playlists)
   - `Alt+L` (`Control+L` on Mac): Search for another subtitle language
   - `Alt+T` (`Control+T` on Mac): Show or hide the transcript
   - `Alt+C`, `Alt+S` (`Control+C`, `Control+S` on Mac): Copy or export the results
@@ -59,13 +61,16 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 src/
 ├── js/
 │   ├── components/
-│   │   └── SearchPanel.js      # Search box, subtitle picker and results
+│   │   ├── SearchPanel.js      # Search box, subtitle picker and results
+│   │   └── CollectionPanel.js  # The same for channels and playlists, grouped by video
 │   ├── services/
-│   │   └── subtitleService.js  # Loads the subtitles
+│   │   ├── subtitleService.js  # Loads the subtitles
+│   │   └── collectionService.js # Lists a channel's or playlist's videos, loads their transcripts
 │   ├── utils/
 │   │   ├── helpers.js          # Timestamps, video ID
 │   │   └── textMatch.js        # Matching across languages
 │   ├── playerBridge.js         # Talks to YouTube's player from inside the page
+│   ├── collectionSearch.js     # Connects the panel and a channel or playlist
 │   ├── content.js              # Connects the panel and the subtitles
 │   └── background.js           # Keyboard shortcut and toolbar icon
 └── styles/
@@ -78,8 +83,13 @@ extension reuses the token from the player's caption request. If captions are of
 them on for a moment to get one. If that fails, it uses the data behind YouTube's
 "Show transcript" panel, which has uploaded subtitles but no translations.
 
+For a channel or playlist it uses the "Show transcript" data of each video, four at a time,
+starting with the first search. Transcripts stay in the tab's memory and are never stored. It
+stops when YouTube limits requests, after repeated errors, or when YouTube's answers have a form it
+does not know, and says so.
+
 ### Permissions Required
-- `host_permissions`: Limited to www.youtube.com, to show the search box on video pages and load the video's subtitles
+- `host_permissions`: Limited to www.youtube.com, to show the search box on video, channel and playlist pages and load the subtitles
 
 ## Requirements
 
@@ -89,6 +99,8 @@ them on for a moment to get one. If that fails, it uses the data behind YouTube'
 ## Limitations
 
 - Only works with videos that have subtitles enabled
+- In a channel or playlist, YouTube decides which subtitles of each video are searched. That can be an uploaded translation instead of the spoken language
+- Private playlists, such as Watch Later, cannot be searched
 - Requires an active internet connection to fetch subtitles
 
 ## Development
@@ -100,6 +112,12 @@ git clone https://github.com/sanchitwadehra/youtube-transcript-subtitle-search.g
 ```
 2. Make your modifications
 3. Load the extension in Chrome using Developer mode
+
+### Testing
+`tests/` checks channel and playlist search in Chrome, against a stand-in for YouTube that works offline:
+```bash
+cd tests && npm install && npm test
+```
 
 ### Contributing
 1. Fork the repository
@@ -116,6 +134,9 @@ If you encounter any issues or have suggestions for improvements, please open an
 
 ## Version History
 
+- 1.3.0 (not released yet): Channels and playlists
+  - Search the subtitles of up to 1,000 videos of a channel or playlist at once
+  - Results grouped by video; open one in place or in a new tab
 - 1.2.0: Transcripts and links
   - Show, copy and export the full transcript
   - Copy a link to the exact moment of a result

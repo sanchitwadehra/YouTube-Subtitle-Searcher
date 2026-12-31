@@ -35,11 +35,8 @@ class SubtitleSearch {
     }
 
     toggle() {
-        if (this.panel.isVisible) {
-            this.close();
-        } else if (getVideoId()) {
-            this.open();
-        }
+        if (this.panel.isVisible) this.close();
+        else this.open();
     }
 
     close() {
@@ -156,25 +153,36 @@ class SubtitleSearch {
         link.click();
         URL.revokeObjectURL(url);
     }
-
-    init() {
-        document.addEventListener('keydown', (event) => {
-            const isShortcut = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey
-                && event.key.toLowerCase() === 'k';
-            if (!isShortcut || !getVideoId()) return;
-            event.preventDefault();
-            event.stopPropagation();
-            this.toggle();
-        }, true);
-
-        chrome.runtime.onMessage.addListener((message) => {
-            if (message.action === 'toggle-search') this.toggle();
-        });
-
-        // Results belong to one video, so close when YouTube moves to another page
-        document.addEventListener('yt-navigate-start', () => this.close());
-        document.addEventListener('fullscreenchange', () => this.close());
-    }
 }
 
-new SubtitleSearch().init();
+const subtitleSearch = new SubtitleSearch();
+const collectionSearch = new CollectionSearch();
+
+// What there is to search on this page, if anything
+function getSearch() {
+    if (getVideoId()) return subtitleSearch;
+    return getCollection() ? collectionSearch : null;
+}
+
+function closeSearch() {
+    subtitleSearch.close();
+    collectionSearch.close();
+}
+
+document.addEventListener('keydown', (event) => {
+    const isShortcut = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey
+        && event.key.toLowerCase() === 'k';
+    const search = isShortcut && getSearch();
+    if (!search) return;
+    event.preventDefault();
+    event.stopPropagation();
+    search.toggle();
+}, true);
+
+chrome.runtime.onMessage.addListener((message) => {
+    if (message.action === 'toggle-search') getSearch()?.toggle();
+});
+
+// Results belong to one page, so close when YouTube moves to another
+document.addEventListener('yt-navigate-start', closeSearch);
+document.addEventListener('fullscreenchange', closeSearch);
