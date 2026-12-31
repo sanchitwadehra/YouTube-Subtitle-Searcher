@@ -141,7 +141,7 @@ async function fetchSubtitles(videoId, option, tracks) {
         lines = await downloadTranscript(videoId, option.languageCode)
             .catch(() => downloadTranscript(videoId, option.languageCode));
     } catch (error) {
-        console.warn('YouTube Subtitle Search:', error);
+        console.warn('YouTube Subtitle Searcher:', error);
         throw new Error('Could not load subtitles from YouTube. Please try again.');
     }
     if (lines.length === 0) throw new Error('No subtitles available for this video.');

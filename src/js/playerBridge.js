@@ -105,7 +105,7 @@
         try {
             result = await methods[method](args);
         } catch (error) {
-            console.warn('YouTube Subtitle Search:', error);
+            console.warn('YouTube Subtitle Searcher:', error);
         }
         document.dispatchEvent(new CustomEvent('subtitle-search:response', {
             detail: JSON.stringify({ id, result }),

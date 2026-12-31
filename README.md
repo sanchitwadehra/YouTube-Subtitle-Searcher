@@ -73,7 +73,7 @@ them on for a moment to get one. If that fails, it uses the data behind YouTube'
 "Show transcript" panel, which has uploaded subtitles but no translations.
 
 ### Permissions Required
-- `host_permissions`: Limited to YouTube.com, to show the search box on video pages and load the video's subtitles
+- `host_permissions`: Limited to www.youtube.com, to show the search box on video pages and load the video's subtitles
 
 ## Requirements
 
