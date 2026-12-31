@@ -1,4 +1,4 @@
-# YouTube Subtitle Searcher
+# YouTube Subtitle Searcher – Transcript & Caption Search
 
 A Chrome extension that enables quick and efficient searching through YouTube video subtitles, allowing users to easily find and jump to specific moments in videos.
 
@@ -105,7 +105,7 @@ stops when YouTube limits requests, or after repeated errors.
 ### Building from Source
 1. Clone the repository:
 ```bash
-git clone https://github.com/sanchitwadehra/YouTube-Subtitle-Searcher.git
+git clone https://github.com/sanchitwadehra/youtube-transcript-subtitle-search.git
 ```
 2. Make your modifications
 3. Load the extension in Chrome using Developer mode
