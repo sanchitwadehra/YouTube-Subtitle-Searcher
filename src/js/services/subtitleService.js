@@ -49,7 +49,7 @@ async function loadSubtitleOptions(videoId) {
     const translations = !source ? [] : info.translationLanguages.map((language) => ({
         value: `translate:${language.code}`,
         id: source.id,
-        name: language.name,
+        name: `${language.name} (auto-translated)`,
         translateTo: language.code,
     }));
 
