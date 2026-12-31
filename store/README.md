@@ -2,6 +2,12 @@
 
 **YouTube Subtitle Searcher**: Search for words in YouTube video subtitles and navigate to timestamps.
 
+## Icon
+
+![The icon at 128, 48, 32 and 16 pixels on light and dark](icon-preview.png)
+
+Sources: `icons/icon.svg` (store) and `icons/icon-small.svg` (toolbar sizes).
+
 ## Screenshots
 
 ![Find any moment in a YouTube video](1-search.jpg)
