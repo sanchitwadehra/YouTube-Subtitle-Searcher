@@ -12,8 +12,14 @@ function parseTimestamp(text) {
     return text.split(':').reduce((total, part) => total * 60 + Number(part), 0);
 }
 
+const getVideo = () => document.querySelector('#movie_player video') || document.querySelector('video');
+
+const getCurrentTime = () => getVideo()?.currentTime ?? 0;
+
+const getMomentUrl = (videoId, seconds) => `https://youtu.be/${videoId}?t=${Math.floor(seconds)}`;
+
 function navigateToTimestamp(seconds) {
-    const video = document.querySelector('#movie_player video') || document.querySelector('video');
+    const video = getVideo();
     if (!video) return;
     video.currentTime = seconds;
     video.play();

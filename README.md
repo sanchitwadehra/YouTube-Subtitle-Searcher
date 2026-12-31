@@ -1,4 +1,4 @@
-# YouTube Subtitle Searcher
+# YouTube Subtitle Searcher – Transcript & Caption Search
 
 A Chrome extension that enables quick and efficient searching through YouTube video subtitles, allowing users to easily find and jump to specific moments in videos.
 
@@ -9,13 +9,19 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 - **Choose the Subtitles**: Search uploaded, auto-generated or auto-translated subtitles; it starts with the ones you are watching
 - **Any Language**: Ignores letter case, accents and full/half width, e.g. `fuhle` finds `fühle`
 - **Click-to-Jump**: Click a result to jump to that moment in the video
-- **Export Results**: Save the matches to a text file
+- **Copy a Link**: Share the exact moment, with `Copy link` on a result or `Shift+Enter`
+- **Full Transcript**: Read the whole transcript, starting at the moment you are watching
+- **Copy or Export**: Take the matches or the transcript with you as text
 - **Theme Support**: Follows YouTube's light/dark theme, and works in full screen
 - **Keyboard Shortcuts**:
   - `↑` / `↓`: Choose a result
   - `Enter`: Jump to the chosen result and close
+  - `Shift+Enter`: Copy a link to the chosen result
+  - `Alt+L` (`Control+L` on Mac): Search for another subtitle language
+  - `Alt+T` (`Control+T` on Mac): Show or hide the transcript
+  - `Alt+C`, `Alt+S` (`Control+C`, `Control+S` on Mac): Copy or export the results
   - `Tab`: Restore the last search (when the box is empty)
-  - `Esc`: Close
+  - `Esc`: Go back or close
 
 ## Technologies
 - JavaScript (ES6+)
@@ -44,7 +50,7 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 2. Press `Ctrl+K` (or `Cmd+K` on Mac)
 3. Type what you are looking for
 4. Click a result, or choose one with the arrow keys and press `Enter`
-5. To search other subtitles, pick them from the list next to the search box
+5. To search other subtitles, press `Alt+L` (`Control+L` on Mac) or click the language, and type its name
 
 ## Technical Details
 
@@ -90,7 +96,7 @@ them on for a moment to get one. If that fails, it uses the data behind YouTube'
 ### Building from Source
 1. Clone the repository:
 ```bash
-git clone https://github.com/sanchitwadehra/YouTube-Subtitle-Searcher.git
+git clone https://github.com/sanchitwadehra/youtube-transcript-subtitle-search.git
 ```
 2. Make your modifications
 3. Load the extension in Chrome using Developer mode
@@ -110,6 +116,11 @@ If you encounter any issues or have suggestions for improvements, please open an
 
 ## Version History
 
+- 1.2.0: Transcripts and links
+  - Show, copy and export the full transcript
+  - Copy a link to the exact moment of a result
+  - Search for a subtitle language, and use everything from the keyboard
+  - New minimal design, icon and name
 - 1.1.0 (2026): Works with YouTube again
   - Load subtitles the way YouTube requires now (the old links return nothing)
   - Choose between uploaded, auto-generated and auto-translated subtitles

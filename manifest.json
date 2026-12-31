@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Subtitle Searcher",
-  "version": "1.1.0",
-  "description": "Search for words in YouTube video subtitles and navigate to timestamps.",
+  "name": "YouTube Subtitle Searcher – Transcript & Caption Search",
+  "short_name": "Subtitle Searcher",
+  "version": "1.2.0",
+  "description": "Search a YouTube video's transcript, subtitles or captions and jump to the exact moment. Free, private and in any language.",
   "minimum_chrome_version": "111",
   "host_permissions": ["https://www.youtube.com/*"],
   "background": {
@@ -30,7 +31,10 @@
   ],
   "action": {
     "default_title": "Search subtitles (Ctrl+K)",
-    "default_icon": "icons/Icon_Youtube_Subtitle_Search_Transparent.png"
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
   },
   "commands": {
     "open-search": {
@@ -41,7 +45,9 @@
     }
   },
   "icons": {
-    "48": "icons/Icon_Youtube_Subtitle_Search_Transparent.png",
-    "128": "icons/Icon_Youtube_Subtitle_Search_Transparent.png"
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
   }
 }
