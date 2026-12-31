@@ -85,7 +85,8 @@ them on for a moment to get one. If that fails, it uses the data behind YouTube'
 
 For a channel or playlist it uses the "Show transcript" data of each video, four at a time,
 starting with the first search. Transcripts stay in the tab's memory and are never stored. It
-stops when YouTube limits requests, or after repeated errors.
+stops when YouTube limits requests, after repeated errors, or when YouTube's answers have a form it
+does not know, and says so.
 
 ### Permissions Required
 - `host_permissions`: Limited to www.youtube.com, to show the search box on video, channel and playlist pages and load the subtitles
@@ -98,6 +99,8 @@ stops when YouTube limits requests, or after repeated errors.
 ## Limitations
 
 - Only works with videos that have subtitles enabled
+- In a channel or playlist, YouTube decides which subtitles of each video are searched. That can be an uploaded translation instead of the spoken language
+- Private playlists, such as Watch Later, cannot be searched
 - Requires an active internet connection to fetch subtitles
 
 ## Development
@@ -109,6 +112,12 @@ git clone https://github.com/sanchitwadehra/youtube-transcript-subtitle-search.g
 ```
 2. Make your modifications
 3. Load the extension in Chrome using Developer mode
+
+### Testing
+`tests/` checks channel and playlist search in Chrome, against a stand-in for YouTube that works offline:
+```bash
+cd tests && npm install && npm test
+```
 
 ### Contributing
 1. Fork the repository
@@ -125,6 +134,9 @@ If you encounter any issues or have suggestions for improvements, please open an
 
 ## Version History
 
+- 1.3.0 (not released yet): Channels and playlists
+  - Search the subtitles of up to 1,000 videos of a channel or playlist at once
+  - Results grouped by video; open one in place or in a new tab
 - 1.2.0: Transcripts and links
   - Show, copy and export the full transcript
   - Copy a link to the exact moment of a result
