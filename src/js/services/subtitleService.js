@@ -94,10 +94,11 @@ function extractTranscriptLines(node, lines = []) {
 }
 
 // Sent without cookies, so the answer never depends on the viewer's account
-async function requestYouTube(endpoint, body, languageCode = getPageLanguage()) {
+async function requestYouTube(endpoint, body, { languageCode = getPageLanguage(), signal } = {}) {
     const response = await fetch(`${API_URL}/${endpoint}?prettyPrint=false`, {
         method: 'POST',
         credentials: 'omit',
+        signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
             context: { client: { clientName: 'WEB', clientVersion: CLIENT_VERSION, hl: languageCode } },
@@ -108,12 +109,13 @@ async function requestYouTube(endpoint, body, languageCode = getPageLanguage()) 
     return response.json();
 }
 
+const requestTranscript = (videoId, options) => requestYouTube('get_panel', {
+    panelId: TRANSCRIPT_PANEL_ID,
+    params: buildTranscriptParams(videoId),
+}, options);
+
 async function downloadTranscript(videoId, languageCode) {
-    const response = await requestYouTube('get_panel', {
-        panelId: TRANSCRIPT_PANEL_ID,
-        params: buildTranscriptParams(videoId),
-    }, languageCode);
-    return extractTranscriptLines(response.content);
+    return extractTranscriptLines((await requestTranscript(videoId, { languageCode })).content);
 }
 
 // The transcript is picked by language only, so it is usable when that leaves no

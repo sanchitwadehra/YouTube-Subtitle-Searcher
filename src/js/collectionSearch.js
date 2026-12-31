@@ -1,5 +1,7 @@
 const pluralize = (count, one, many) => `${count.toLocaleString()} ${count === 1 ? one : many}`;
 
+const SEARCH_SLICE_MS = 12;
+
 // Searches the subtitles of all videos of a channel or playlist
 class CollectionSearch {
     constructor() {
@@ -60,8 +62,10 @@ class CollectionSearch {
         this.update();
     }
 
-    // Search the videos that arrived since the last time
+    // Search the videos that arrived since the last time, a little at a time so that typing
+    // stays smooth when there are a thousand of them
     update() {
+        clearTimeout(this.updateTimer);
         if (!this.panel.isVisible) return;
         if (this.terms.length === 0) {
             this.panel.setStatus('');
@@ -69,43 +73,54 @@ class CollectionSearch {
         }
 
         const { videos, readyCount } = this.loader;
-        const groups = videos.slice(this.searchedCount, readyCount)
-            .map((video) => ({ video, lines: searchLines(video.lines ?? [], this.terms) }))
-            .filter(({ lines }) => lines.length > 0);
-        this.searchedCount = readyCount;
-        this.matchCount += groups.reduce((total, { lines }) => total + lines.length, 0);
-        this.videoCount += groups.length;
+        const deadline = performance.now() + SEARCH_SLICE_MS;
+        const groups = [];
+        while (this.searchedCount < readyCount && performance.now() < deadline) {
+            const video = videos[this.searchedCount++];
+            const lines = searchLines(video.lines ?? [], this.terms);
+            if (lines.length === 0) continue;
+            groups.push({ video, lines });
+            this.matchCount += lines.length;
+            this.videoCount++;
+        }
         if (groups.length > 0) this.panel.addGroups(groups, this.terms);
-        this.showStatus();
+        if (this.searchedCount < readyCount) this.updateTimer = setTimeout(() => this.update());
+        else this.showStatus();
     }
 
     showStatus() {
-        const { videos, isRunning, isListed, isLimited, isComplete, error, collection } = this.loader;
-        const loadedCount = videos.filter((video) => video.lines).length;
-        const matches = this.matchCount > 0
-            ? `${pluralize(this.matchCount, 'match', 'matches')} in ${this.videoCount.toLocaleString()} of `
-            : 'No matches in ';
+        const { loader } = this;
+        const { videos, loadedCount, failedCount, error } = loader;
+        const videosLabel = pluralize(loadedCount, 'video', 'videos');
+        const found = (scope = '') => (this.matchCount > 0
+            ? `${pluralize(this.matchCount, 'match', 'matches')} in ${this.videoCount.toLocaleString()} of ${scope}${videosLabel}`
+            : `No matches in ${scope}${videosLabel}`);
+        const isMostlyEmpty = loadedCount >= 10 && loader.subtitledCount <= loadedCount * 0.1;
 
-        if (isRunning) {
-            const total = isListed ? videos.length : Math.max(videos.length, 1);
-            this.panel.setStatus(
-                this.matchCount > 0 ? `${matches}${pluralize(loadedCount, 'video', 'videos')}` : `${pluralize(loadedCount, 'video', 'videos')} searched`,
-                { action: 'Stop', progress: loadedCount / total },
-            );
-        } else if (error && loadedCount === 0) {
-            this.panel.setStatus('Could not load the videos from YouTube.', { action: 'Try again', isError: true });
+        if (loader.isRunning) {
+            this.panel.setStatus(this.matchCount > 0 ? found() : `${videosLabel} searched`,
+                { action: 'Stop', progress: loadedCount / Math.max(videos.length, 1) });
         } else if (error) {
-            this.panel.setStatus(`${matches}${pluralize(loadedCount, 'video', 'videos')}. YouTube stopped answering.`,
-                { action: 'Try again', isError: true });
-        } else if (isListed && videos.length === 0) {
-            this.panel.setStatus(`No public videos in this ${collection.noun}`);
-        } else if (isComplete) {
-            const scope = isLimited ? `the ${collection.noun === 'channel' ? 'latest' : 'first'} ` : '';
-            this.panel.setStatus(`${matches}${scope}${pluralize(loadedCount, 'video', 'videos')}`);
+            const reason = error instanceof UnreadableError
+                ? 'Could not read YouTube’s data. YouTube may have changed something.'
+                : 'YouTube stopped answering.';
+            const isWorthTelling = loadedCount > 0 && !isMostlyEmpty;
+            this.panel.setStatus(isWorthTelling ? `${found()}. ${reason}` : reason, { action: 'Try again', isError: true });
+        } else if (loader.isListed && videos.length === 0) {
+            this.panel.setStatus(`No public videos in this ${loader.collection.noun}`);
+        } else if (failedCount > 0 && !this.isStopped) {
+            this.panel.setStatus(`${found()}. ${failedCount.toLocaleString()} could not be loaded.`, { action: 'Try again' });
+        } else if (!loader.isComplete) {
+            this.panel.setStatus(found(), { action: this.isStopped ? 'Continue' : 'Try again' });
+        } else if (isMostlyEmpty) {
+            const emptyCount = loadedCount - loader.subtitledCount;
+            this.panel.setStatus(`${this.matchCount > 0 ? `${found()}. ` : ''}Found no subtitles in ${emptyCount.toLocaleString()} of ${videosLabel}.`,
+                { isError: true });
+        } else if (loader.isCutOff) {
+            this.panel.setStatus(`${found()}. Could not list the rest: YouTube may have changed something.`, { isError: true });
         } else {
-            // Stopped by the viewer, or finished without some videos
-            this.panel.setStatus(`${matches}${pluralize(loadedCount, 'video', 'videos')}`,
-                { action: this.isStopped ? 'Continue' : 'Try again' });
+            const order = loader.collection.noun === 'channel' ? 'latest' : 'first';
+            this.panel.setStatus(found(loader.isLimited ? `the ${order} ` : ''));
         }
     }
 

@@ -1,4 +1,6 @@
-const LINES_PER_VIDEO = 3; // Until the viewer asks for the rest of a video's matches
+const LINES_PER_VIDEO = 3; // Until the viewer asks for more of a video's matches
+const MORE_LINES = 50; // Each time they do
+const COLLECTION_ROWS_PER_BATCH = 40;
 
 // The search UI for a channel or playlist: matches grouped by video
 class CollectionPanel extends SearchPanel {
@@ -58,12 +60,12 @@ class CollectionPanel extends SearchPanel {
         this.terms = terms;
         this.pending.push(...groups);
         const { scrollTop, clientHeight, scrollHeight } = this.list;
-        if (this.rows.length < ROWS_PER_BATCH || scrollTop + clientHeight > scrollHeight - 400) this.renderMore();
+        if (this.rows.length < COLLECTION_ROWS_PER_BATCH || scrollTop + clientHeight > scrollHeight - 400) this.renderMore();
         if (this.selectedIndex === -1) this.select(0);
     }
 
     renderMore() {
-        const target = this.rows.length + ROWS_PER_BATCH;
+        const target = this.rows.length + COLLECTION_ROWS_PER_BATCH;
         while (this.pending.length > 0 && this.rows.length < target) {
             this.list.append(...this.createGroup(this.pending.shift()));
         }
@@ -73,19 +75,23 @@ class CollectionPanel extends SearchPanel {
         const title = createElement('div', {
             className: 'yss-title', role: 'presentation', dir: 'auto', textContent: video.title, title: video.title,
         });
+        return [title, ...this.createRows(video, lines, LINES_PER_VIDEO)];
+    }
+
+    // The first lines, and a row that offers the others
+    createRows(video, lines, count) {
         // A lone hidden line would take as much room as the row offering it
-        const shown = lines.length <= LINES_PER_VIDEO + 1 ? lines : lines.slice(0, LINES_PER_VIDEO);
+        const shown = lines.length <= count + 1 ? lines : lines.slice(0, count);
         const rows = shown.map((line) => this.createVideoRow(video, line));
-        if (shown.length < lines.length) {
+        const others = lines.slice(shown.length);
+        if (others.length > 0) {
             const more = createElement('div', { className: 'yss-result yss-more', role: 'option' },
                 createElement('span', { className: 'yss-time' }),
-                createElement('span', {
-                    className: 'yss-text', textContent: `${(lines.length - shown.length).toLocaleString()} more`,
-                }));
-            more.expand = () => lines.slice(shown.length).map((line) => this.createVideoRow(video, line));
+                createElement('span', { className: 'yss-text', textContent: `${others.length.toLocaleString()} more` }));
+            more.expand = () => this.createRows(video, others, MORE_LINES);
             rows.push(more);
         }
-        return [title, ...rows];
+        return rows;
     }
 
     createVideoRow(video, line) {
