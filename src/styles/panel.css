@@ -1,0 +1,184 @@
+#yss-panel {
+    --yss-bg: #ffffff;
+    --yss-text: #0f0f0f;
+    --yss-muted: #606060;
+    --yss-border: #e0e0e0;
+    --yss-hover: #f2f2f2;
+    --yss-selected: #e3effd;
+    --yss-accent: #065fd4;
+    --yss-error: #c00000;
+    --yss-mark: #ffe066;
+
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2147483647;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(680px, calc(100vw - 32px));
+    max-height: min(560px, calc(100vh - 104px));
+    overflow: hidden;
+    border: 1px solid var(--yss-border);
+    border-radius: 12px;
+    background: var(--yss-bg);
+    color: var(--yss-text);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+    font: 400 14px/20px Roboto, Arial, sans-serif;
+    text-align: left;
+}
+
+html[dark] #yss-panel {
+    --yss-bg: #212121;
+    --yss-text: #f1f1f1;
+    --yss-muted: #aaaaaa;
+    --yss-border: #3f3f3f;
+    --yss-hover: #303030;
+    --yss-selected: #263850;
+    --yss-accent: #3ea6ff;
+    --yss-error: #ff8a80;
+    color-scheme: dark;
+}
+
+#yss-panel *,
+#yss-panel *::before {
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+#yss-panel [hidden] {
+    display: none;
+}
+
+#yss-panel .yss-header {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 12px 12px 8px;
+}
+
+#yss-panel .yss-input,
+#yss-panel .yss-language {
+    height: 40px;
+    margin: 0;
+    border: 1px solid var(--yss-border);
+    border-radius: 8px;
+    background: var(--yss-bg);
+    color: var(--yss-text);
+}
+
+#yss-panel .yss-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px;
+    font-size: 16px;
+}
+
+#yss-panel .yss-input::placeholder {
+    color: var(--yss-muted);
+    opacity: 1;
+}
+
+#yss-panel .yss-language {
+    flex: 0 1 200px;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+#yss-panel :is(input, select, button):focus-visible {
+    outline: 2px solid var(--yss-accent);
+    outline-offset: -1px;
+}
+
+#yss-panel button {
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--yss-muted);
+    cursor: pointer;
+}
+
+#yss-panel button:hover {
+    background: var(--yss-hover);
+}
+
+#yss-panel .yss-close {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+}
+
+#yss-panel .yss-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 12px 8px 16px;
+    color: var(--yss-muted);
+    font-size: 13px;
+}
+
+#yss-panel .yss-error {
+    color: var(--yss-error);
+}
+
+#yss-panel .yss-export {
+    flex: none;
+    padding: 4px 8px;
+    color: var(--yss-accent);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#yss-panel .yss-results {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+
+#yss-panel .yss-results:not(:empty) {
+    border-top: 1px solid var(--yss-border);
+}
+
+#yss-panel .yss-result {
+    display: flex;
+    gap: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+#yss-panel .yss-result:hover {
+    background: var(--yss-hover);
+}
+
+#yss-panel .yss-result[aria-selected="true"] {
+    background: var(--yss-selected);
+    box-shadow: inset 3px 0 var(--yss-accent);
+}
+
+#yss-panel .yss-time {
+    flex: none;
+    min-width: 52px;
+    color: var(--yss-accent);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+#yss-panel .yss-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#yss-panel mark {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: var(--yss-mark);
+    color: #0f0f0f;
+}

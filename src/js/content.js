@@ -1,78 +1,125 @@
 class SubtitleSearch {
     constructor() {
-        this.searchBox = new SearchBox(this.handleSearch.bind(this));
-        this.results = new Results();
+        this.panel = new SearchPanel({
+            onQuery: () => this.search(),
+            onSelectOption: (value) => this.loadSubtitles(value),
+            onJump: (seconds, { close }) => {
+                navigateToTimestamp(seconds);
+                if (close) this.close();
+            },
+            onExport: () => this.exportResults(),
+            onClose: () => this.close(),
+        });
+        this.results = [];
+        this.resetVideo(null);
     }
 
-    async handleSearch(query) {
-        const results = await searchSubtitles(query);
-        if (results.length > 0) {
-            const searchTerms = query.toLowerCase().trim().split(/\s+/);
-            const resultsContainer = this.results.create(results, searchTerms);
-            document.body.appendChild(resultsContainer);
+    resetVideo(videoId) {
+        this.videoId = videoId;
+        this.options = null;
+        this.lines = null;
+        this.cache = new Map();
+        // Lets slow answers for an earlier video or language be ignored
+        this.loadId = (this.loadId ?? 0) + 1;
+    }
+
+    toggle() {
+        if (this.panel.isVisible) {
+            this.close();
+        } else if (getVideoId()) {
+            this.open();
         }
     }
 
-    handleKeydown(event) {
-        // Check for Ctrl+K or Cmd+K (Mac)
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-            event.preventDefault();
-            event.stopPropagation();
-            
-            this.searchBox.toggle();
-            // Hide results when search box is hidden
-            if (!this.searchBox.isVisible) {
-                this.results.remove();
-            }
-            return false;
+    close() {
+        if (this.panel.isVisible) this.panel.hide();
+    }
+
+    async open() {
+        this.panel.show();
+        const videoId = getVideoId();
+
+        if (videoId === this.videoId && this.lines) {
+            this.search();
+            return;
         }
 
-        // Handle arrow navigation when results are visible
-        if (this.results.isVisible) {
-            const resultElements = document.querySelectorAll('.subtitle-result');
-            if (event.key === 'ArrowDown') {
-                event.preventDefault();
-                this.results.currentSelectedIndex = Math.min(
-                    this.results.currentSelectedIndex + 1,
-                    resultElements.length - 1
-                );
-                this.results.highlightResult(resultElements);
-            } else if (event.key === 'ArrowUp') {
-                event.preventDefault();
-                this.results.currentSelectedIndex = Math.max(
-                    this.results.currentSelectedIndex - 1,
-                    0
-                );
-                this.results.highlightResult(resultElements);
-            } else if (event.key === 'Enter' && this.results.currentSelectedIndex !== -1) {
-                event.preventDefault();
-                event.stopPropagation();
-                const selectedResult = resultElements[this.results.currentSelectedIndex];
-                const timestamp = selectedResult.dataset.timestamp;
-                navigateToTimestamp(timestamp);
-                
-                // Cleanup
-                this.searchBox.hide();
-                this.results.remove();
+        this.resetVideo(videoId);
+        const { loadId } = this;
+        this.panel.setOptions({ tracks: [], translations: [], selected: '' });
+        this.panel.showMessage('Loading subtitles…');
+        const options = await loadSubtitleOptions(videoId);
+        if (loadId !== this.loadId) return;
+
+        this.options = options;
+        this.panel.setOptions(options);
+        await this.loadSubtitles(options.selected);
+    }
+
+    async loadSubtitles(value) {
+        const loadId = ++this.loadId;
+        const { tracks, translations } = this.options;
+        const option = [...tracks, ...translations].find((candidate) => candidate.value === value);
+
+        this.lines = this.cache.get(value) ?? null;
+        if (!this.lines) {
+            this.panel.showMessage('Loading subtitles…');
+            try {
+                const lines = await fetchSubtitles(this.videoId, option, tracks);
+                if (loadId !== this.loadId) return;
+                this.cache.set(value, lines);
+                this.lines = lines;
+            } catch (error) {
+                if (loadId === this.loadId) this.panel.showMessage(error.message, { isError: true });
+                return;
             }
         }
+        this.search();
+    }
+
+    search() {
+        if (!this.lines) return; // Still loading, or failed: that message stays
+
+        const query = this.panel.input.value.trim();
+        const terms = splitTerms(query);
+        this.results = terms.length > 0 ? searchLines(this.lines, terms) : [];
+        if (terms.length === 0) {
+            this.panel.showMessage('Type to search · ↑ ↓ to choose · Enter to jump');
+        } else if (this.results.length === 0) {
+            this.panel.showMessage(`No matches for “${query}”`);
+        } else {
+            this.panel.showResults(this.results, terms);
+        }
+    }
+
+    exportResults() {
+        const text = this.results.map((line) => `${formatTimestamp(line.start)} - ${line.text}`).join('\n');
+        const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `youtube-subtitles-${new Date().toISOString().split('T')[0]}.txt`;
+        link.click();
+        URL.revokeObjectURL(url);
     }
 
     init() {
-        document.addEventListener('keydown', this.handleKeydown.bind(this), true);
-        
-        // Listen for messages from the background script
+        document.addEventListener('keydown', (event) => {
+            const isShortcut = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey
+                && event.key.toLowerCase() === 'k';
+            if (!isShortcut || !getVideoId()) return;
+            event.preventDefault();
+            event.stopPropagation();
+            this.toggle();
+        }, true);
+
         chrome.runtime.onMessage.addListener((message) => {
-            if (message.action === 'toggle-search') {
-                this.searchBox.toggle();
-                if (!this.searchBox.isVisible) {
-                    this.results.remove();
-                }
-            }
+            if (message.action === 'toggle-search') this.toggle();
         });
+
+        // Results belong to one video, so close when YouTube moves to another page
+        document.addEventListener('yt-navigate-start', () => this.close());
+        document.addEventListener('fullscreenchange', () => this.close());
     }
 }
 
-// Initialize the extension
-const subtitleSearch = new SubtitleSearch();
-subtitleSearch.init();
+new SubtitleSearch().init();
