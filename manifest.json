@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Subtitle Searcher",
-  "version": "1.1.0",
-  "description": "Search for words in YouTube video subtitles and navigate to timestamps.",
+  "name": "YouTube Subtitle Searcher – Transcript & Caption Search",
+  "short_name": "Subtitle Searcher",
+  "version": "1.2.0",
+  "description": "Search a YouTube video's transcript, subtitles or captions and jump to the exact moment. Free, private and in any language.",
   "minimum_chrome_version": "111",
   "host_permissions": ["https://www.youtube.com/*"],
   "background": {

@@ -8,8 +8,10 @@ function createElement(tag, props = {}, ...children) {
 
 // The search UI. It only draws and reports what the user does; content.js decides.
 class SearchPanel {
-    constructor({ onQuery, onSelectOption, onJump, onExport, onRetry, onClose }) {
-        this.handlers = { onQuery, onSelectOption, onJump, onExport, onRetry, onClose };
+    // handlers: onQuery, onSelectOption, onJump, onCopyLink, onShowTranscript, onCopy,
+    // onExport, onRetry, onClose
+    constructor(handlers) {
+        this.handlers = handlers;
         this.isVisible = false;
         this.lastQuery = '';
         this.selectedIndex = -1;
@@ -30,16 +32,23 @@ class SearchPanel {
             type: 'button', className: 'yss-close', title: 'Close (Esc)', ariaLabel: 'Close', textContent: '×',
         });
         this.status = createElement('span', { className: 'yss-status', role: 'status' });
-        this.exportButton = createElement('button', {
-            type: 'button', className: 'yss-action', textContent: 'Export results', hidden: true,
-        });
-        this.retryButton = createElement('button', {
-            type: 'button', className: 'yss-action', textContent: 'Try again', hidden: true,
-        });
+        const createAction = (textContent, onClick) => {
+            const button = createElement('button', { type: 'button', className: 'yss-action', textContent, hidden: true });
+            button.addEventListener('click', () => {
+                onClick();
+                this.input.focus();
+            });
+            return button;
+        };
+        this.transcriptButton = createAction('Show transcript', () => this.handlers.onShowTranscript());
+        this.copyButton = createAction('Copy all', () => this.handlers.onCopy());
+        this.exportButton = createAction('Export', () => this.handlers.onExport());
+        this.retryButton = createAction('Try again', () => this.handlers.onRetry());
         this.list = createElement('div', { className: 'yss-results', role: 'listbox', ariaLabel: 'Search results' });
         this.element = createElement('div', { id: 'yss-panel', role: 'dialog', ariaLabel: 'Subtitle search', dir: 'ltr' },
             createElement('div', { className: 'yss-header' }, this.input, this.languageSelect, this.closeButton),
-            createElement('div', { className: 'yss-toolbar' }, this.status, this.exportButton, this.retryButton),
+            createElement('div', { className: 'yss-toolbar' }, this.status,
+                this.transcriptButton, this.copyButton, this.exportButton, this.retryButton),
             this.list);
 
         this.input.addEventListener('input', () => this.handlers.onQuery(this.input.value));
@@ -58,15 +67,15 @@ class SearchPanel {
             this.input.focus();
         });
         this.closeButton.addEventListener('click', () => this.handlers.onClose());
-        this.exportButton.addEventListener('click', () => this.handlers.onExport());
-        this.retryButton.addEventListener('click', () => {
-            this.handlers.onRetry();
-            this.input.focus();
-        });
         this.list.addEventListener('click', (event) => {
             const row = event.target.closest('.yss-result');
             if (!row) return;
             this.select([...this.list.children].indexOf(row));
+            if (event.target.closest('.yss-link')) {
+                this.handlers.onCopyLink(Number(row.dataset.start));
+                this.input.focus();
+                return;
+            }
             this.handlers.onJump(Number(row.dataset.start), { close: false });
         });
         this.list.addEventListener('scroll', () => {
@@ -94,7 +103,9 @@ class SearchPanel {
         } else if (event.key === 'Enter') {
             event.preventDefault();
             const row = this.list.children[this.selectedIndex];
-            if (row) this.handlers.onJump(Number(row.dataset.start), { close: true });
+            if (!row) return;
+            if (event.shiftKey) this.handlers.onCopyLink(Number(row.dataset.start));
+            else this.handlers.onJump(Number(row.dataset.start), { close: true });
         } else if (event.key === 'Tab' && !event.shiftKey && !this.input.value && this.lastQuery) {
             event.preventDefault();
             this.input.value = this.lastQuery;
@@ -130,9 +141,13 @@ class SearchPanel {
         this.languageSelect.hidden = tracks.length + translations.length < 2;
     }
 
-    showMessage(message, { isError = false } = {}) {
+    showMessage(message, { isError = false, offerTranscript = false } = {}) {
+        clearTimeout(this.noticeTimer);
+        this.noticeTimer = null;
         this.status.textContent = message;
         this.status.classList.toggle('yss-error', isError);
+        this.transcriptButton.hidden = !offerTranscript;
+        this.copyButton.hidden = true;
         this.exportButton.hidden = true;
         this.retryButton.hidden = !isError;
         this.list.replaceChildren();
@@ -140,20 +155,34 @@ class SearchPanel {
         this.selectedIndex = -1;
     }
 
-    showResults(results, terms) {
-        this.showMessage(`${results.length} ${results.length === 1 ? 'match' : 'matches'}`);
+    // Briefly replace the status, for example to confirm a copy
+    showNotice(notice) {
+        if (!this.noticeTimer) this.statusBeforeNotice = this.status.textContent;
+        clearTimeout(this.noticeTimer);
+        this.status.textContent = notice;
+        this.noticeTimer = setTimeout(() => {
+            this.noticeTimer = null;
+            this.status.textContent = this.statusBeforeNotice;
+        }, 1800);
+    }
+
+    // Without terms this is the full transcript
+    showResults(results, terms, { selectedIndex = 0 } = {}) {
+        const noun = terms.length > 0 ? ['match', 'matches'] : ['line', 'lines'];
+        this.showMessage(`${results.length.toLocaleString()} ${noun[results.length === 1 ? 0 : 1]}`);
+        this.copyButton.hidden = false;
         this.exportButton.hidden = false;
         this.pending = results;
         this.terms = terms;
-        this.renderMore();
+        this.renderMore(selectedIndex + ROWS_PER_BATCH);
         this.list.scrollTop = 0;
-        this.select(0);
+        this.select(selectedIndex, { block: selectedIndex > 0 ? 'center' : 'nearest' });
     }
 
     // Long videos can have thousands of matches: draw them in batches while scrolling
-    renderMore() {
-        const batch = this.pending.slice(0, ROWS_PER_BATCH);
-        this.pending = this.pending.slice(ROWS_PER_BATCH);
+    renderMore(count = ROWS_PER_BATCH) {
+        const batch = this.pending.slice(0, count);
+        this.pending = this.pending.slice(count);
         this.list.append(...batch.map((result) => this.createRow(result)));
     }
 
@@ -162,18 +191,25 @@ class SearchPanel {
             (part.isMatch ? createElement('mark', { textContent: part.text }) : part.text));
         const row = createElement('div', { className: 'yss-result', role: 'option' },
             createElement('span', { className: 'yss-time', textContent: formatTimestamp(result.start) }),
-            createElement('span', { className: 'yss-text', dir: 'auto' }, ...text));
+            createElement('span', { className: 'yss-text', dir: 'auto' }, ...text),
+            createElement('button', {
+                type: 'button',
+                className: 'yss-link',
+                tabIndex: -1,
+                title: 'Copy link to this moment (Shift+Enter)',
+                textContent: 'Copy link',
+            }));
         row.dataset.start = result.start;
         return row;
     }
 
-    select(index) {
+    select(index, { block = 'nearest' } = {}) {
         const rows = this.list.children; // Live: grows when more rows are drawn
         if (rows.length === 0) return;
         if (index >= rows.length && this.pending.length > 0) this.renderMore();
         rows[this.selectedIndex]?.removeAttribute('aria-selected');
         this.selectedIndex = Math.max(0, Math.min(index, rows.length - 1));
         rows[this.selectedIndex].setAttribute('aria-selected', 'true');
-        rows[this.selectedIndex].scrollIntoView({ block: 'nearest' });
+        rows[this.selectedIndex].scrollIntoView({ block });
     }
 }

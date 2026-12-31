@@ -117,12 +117,17 @@ html[dark] #yss-panel {
 
 #yss-panel .yss-toolbar {
     display: flex;
-    justify-content: space-between;
+    gap: 4px;
     align-items: center;
     min-height: 32px;
     padding: 0 12px 8px 16px;
     color: var(--yss-muted);
     font-size: 13px;
+}
+
+#yss-panel .yss-status {
+    flex: 1;
+    min-width: 0;
 }
 
 #yss-panel .yss-error {
@@ -175,6 +180,22 @@ html[dark] #yss-panel {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
+}
+
+#yss-panel .yss-link {
+    flex: none;
+    align-self: flex-start;
+    margin: -2px -6px -2px 0;
+    padding: 2px 8px;
+    color: var(--yss-accent);
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
+    opacity: 0;
+}
+
+#yss-panel .yss-result:is(:hover, [aria-selected="true"]) .yss-link {
+    opacity: 1;
 }
 
 #yss-panel mark {

@@ -9,11 +9,14 @@ A Chrome extension that enables quick and efficient searching through YouTube vi
 - **Choose the Subtitles**: Search uploaded, auto-generated or auto-translated subtitles; it starts with the ones you are watching
 - **Any Language**: Ignores letter case, accents and full/half width, e.g. `fuhle` finds `fühle`
 - **Click-to-Jump**: Click a result to jump to that moment in the video
-- **Export Results**: Save the matches to a text file
+- **Copy a Link**: Share the exact moment, with `Copy link` on a result or `Shift+Enter`
+- **Full Transcript**: Read the whole transcript, starting at the moment you are watching
+- **Copy or Export**: Take the matches or the transcript with you as text
 - **Theme Support**: Follows YouTube's light/dark theme, and works in full screen
 - **Keyboard Shortcuts**:
   - `↑` / `↓`: Choose a result
   - `Enter`: Jump to the chosen result and close
+  - `Shift+Enter`: Copy a link to the chosen result
   - `Tab`: Restore the last search (when the box is empty)
   - `Esc`: Close
 
@@ -110,6 +113,10 @@ If you encounter any issues or have suggestions for improvements, please open an
 
 ## Version History
 
+- 1.2.0: Transcripts and links
+  - Show, copy and export the full transcript
+  - Copy a link to the exact moment of a result
+  - New icon and name
 - 1.1.0 (2026): Works with YouTube again
   - Load subtitles the way YouTube requires now (the old links return nothing)
   - Choose between uploaded, auto-generated and auto-translated subtitles

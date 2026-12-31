@@ -7,11 +7,18 @@ class SubtitleSearch {
                 navigateToTimestamp(seconds);
                 if (close) this.close();
             },
+            onCopyLink: (seconds) => this.copy(getMomentUrl(this.videoId, seconds), `Link to ${formatTimestamp(seconds)} copied`),
+            onShowTranscript: () => {
+                this.showsTranscript = true;
+                this.search();
+            },
+            onCopy: () => this.copy(this.getResultsText(), 'Copied'),
             onExport: () => this.exportResults(),
             onRetry: () => this.loadSubtitles(this.panel.languageSelect.value),
             onClose: () => this.close(),
         });
-        this.results = [];
+        this.results = []; // The lines on screen: matches, or the whole transcript
+        this.showsTranscript = false;
         this.resetVideo(null);
     }
 
@@ -33,7 +40,9 @@ class SubtitleSearch {
     }
 
     close() {
-        if (this.panel.isVisible) this.panel.hide();
+        if (!this.panel.isVisible) return;
+        this.panel.hide();
+        this.showsTranscript = false;
     }
 
     async open() {
@@ -95,9 +104,15 @@ class SubtitleSearch {
 
         const query = this.panel.input.value.trim();
         const terms = splitTerms(query);
-        this.results = terms.length > 0 ? searchLines(this.lines, terms) : [];
-        if (terms.length === 0) {
-            this.panel.showMessage('Type to search · ↑ ↓ to choose · Enter to jump');
+        this.results = searchLines(this.lines, terms); // No terms match every line
+        if (terms.length === 0 && !this.showsTranscript) {
+            this.panel.showMessage('Type to search · ↑ ↓ to choose · Enter to jump', { offerTranscript: true });
+        } else if (terms.length === 0) {
+            // Open the transcript at the moment being watched
+            const now = getCurrentTime();
+            const next = this.lines.findIndex((line) => line.start > now);
+            const current = next === -1 ? this.lines.length - 1 : Math.max(0, next - 1);
+            this.panel.showResults(this.results, terms, { selectedIndex: current });
         } else if (this.results.length === 0) {
             this.panel.showMessage(`No matches for “${query}”`);
         } else {
@@ -105,9 +120,21 @@ class SubtitleSearch {
         }
     }
 
+    getResultsText() {
+        return this.results.map((line) => `${formatTimestamp(line.start)} - ${line.text}`).join('\n');
+    }
+
+    async copy(text, notice) {
+        try {
+            await navigator.clipboard.writeText(text);
+            this.panel.showNotice(notice);
+        } catch (error) {
+            this.panel.showNotice('Could not copy. Click the page and try again.');
+        }
+    }
+
     exportResults() {
-        const text = this.results.map((line) => `${formatTimestamp(line.start)} - ${line.text}`).join('\n');
-        const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+        const url = URL.createObjectURL(new Blob([this.getResultsText()], { type: 'text/plain' }));
         const link = document.createElement('a');
         link.href = url;
         link.download = `youtube-subtitles-${new Date().toISOString().split('T')[0]}.txt`;
