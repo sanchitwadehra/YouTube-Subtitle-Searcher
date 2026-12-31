@@ -109,12 +109,23 @@ async function downloadTranscript(videoId, languageCode) {
 }
 
 // The transcript is picked by language only, so it is usable when that leaves no
-// doubt about which track comes back (YouTube prefers uploaded over auto-generated).
+// doubt about which track comes back: YouTube prefers uploaded over auto-generated
+// subtitles, and has auto-generated ones only for the original audio, not for dubs.
 function transcriptMatches(option, tracks) {
     if (option.translateTo) return false;
-    const rivals = tracks.filter((track) =>
-        track !== option && baseLanguage(track.languageCode) === baseLanguage(option.languageCode));
-    return option.isAuto ? rivals.length === 0 : rivals.every((track) => track.isAuto);
+    const rivals = tracks.filter((track) => track !== option && (option.isAuto
+        ? track.isAuto || baseLanguage(track.languageCode) === baseLanguage(option.languageCode)
+        : !track.isAuto && baseLanguage(track.languageCode) === baseLanguage(option.languageCode)));
+    return rivals.length === 0;
+}
+
+// YouTube answers with another language when it has no transcript in the requested one
+async function isInLanguage(lines, languageCode) {
+    const sample = lines.map((line) => line.text).join(' ').slice(0, 5000);
+    const { isReliable, languages } = await chrome.i18n.detectLanguage(sample);
+    const aliases = { he: 'iw', nb: 'no', nn: 'no', tl: 'fil', in: 'id' };
+    const normalize = (code) => aliases[baseLanguage(code)] ?? baseLanguage(code);
+    return !isReliable || languages.some(({ language }) => normalize(language) === normalize(languageCode));
 }
 
 // Returns [{ start, text }]. Throws an Error with a user-facing message on failure.
@@ -131,9 +142,8 @@ async function fetchSubtitles(videoId, option, tracks) {
         if (lines) return lines;
     }
 
-    if (!hasTranscript) {
-        throw new Error(`${option.name} subtitles are not available right now. If an ad is playing, try again after it.`);
-    }
+    const unavailable = `${option.name} subtitles are not available right now. If an ad is playing, try again after it.`;
+    if (!hasTranscript) throw new Error(unavailable);
 
     let lines;
     try {
@@ -145,5 +155,6 @@ async function fetchSubtitles(videoId, option, tracks) {
         throw new Error('Could not load subtitles from YouTube. Please try again.');
     }
     if (lines.length === 0) throw new Error('No subtitles available for this video.');
+    if (option.id && !(await isInLanguage(lines, option.languageCode))) throw new Error(unavailable);
     return lines;
 }
